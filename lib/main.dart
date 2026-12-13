@@ -1,0 +1,347 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const DuaReminderApp());
+}
+
+const Color emerald = Color(0xFF087F5B);
+const Color gold = Color(0xFFD6A84F);
+
+class DuaReminderApp extends StatelessWidget {
+  const DuaReminderApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Dua Reminder - দোয়া রিমাইন্ডার',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: emerald,
+          primary: emerald,
+          secondary: gold,
+          surface: const Color(0xFFF7FAF8),
+        ),
+        scaffoldBackgroundColor: const Color(0xFFF7FAF8),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFFF7FAF8),
+          foregroundColor: Color(0xFF173B30),
+          centerTitle: false,
+        ),
+        cardTheme: CardThemeData(
+          color: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: Color(0xFFE7EEE9)),
+          ),
+        ),
+      ),
+      home: const MainShell(),
+    );
+  }
+}
+
+class MainShell extends StatefulWidget {
+  const MainShell({super.key});
+
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  int selectedIndex = 0;
+  int tasbihCount = 0;
+  int tasbihGoal = 100;
+  final Set<String> favorites = <String>{};
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = <Widget>[
+      HomePage(
+        onOpenDuas: () => setState(() => selectedIndex = 1),
+        tasbihCount: tasbihCount,
+      ),
+      DuaLibraryPage(
+        favorites: favorites,
+        onFavorite: (id) => setState(() {
+          if (!favorites.add(id)) favorites.remove(id);
+        }),
+      ),
+      TasbihPage(
+        count: tasbihCount,
+        goal: tasbihGoal,
+        onIncrement: () => setState(() => tasbihCount++),
+        onReset: () => setState(() => tasbihCount = 0),
+        onGoalChanged: (value) => setState(() => tasbihGoal = value),
+      ),
+      const SettingsPage(),
+    ];
+
+    return Scaffold(
+      body: SafeArea(child: IndexedStack(index: selectedIndex, children: pages)),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: selectedIndex,
+        onDestinationSelected: (value) => setState(() => selectedIndex = value),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'হোম'),
+          NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'দোয়া'),
+          NavigationDestination(icon: Icon(Icons.fingerprint), label: 'তাসবিহ'),
+          NavigationDestination(icon: Icon(Icons.settings_outlined), label: 'সেটিংস'),
+        ],
+      ),
+    );
+  }
+}
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key, required this.onOpenDuas, required this.tasbihCount});
+  final VoidCallback onOpenDuas;
+  final int tasbihCount;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(color: emerald.withValues(alpha: .10), borderRadius: BorderRadius.circular(15)),
+              child: const Icon(Icons.mosque_outlined, color: emerald, size: 27),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('আসসালামু আলাইকুম', style: TextStyle(fontSize: 14, color: Colors.black54)),
+              Text('দোয়া রিমাইন্ডার', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Color(0xFF173B30))),
+            ])),
+            const Icon(Icons.notifications_none_rounded, color: emerald, size: 27),
+          ],
+        ),
+        const SizedBox(height: 22),
+        Container(
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [Color(0xFF087F5B), Color(0xFF075B46)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', textDirection: TextDirection.rtl, style: TextStyle(color: Colors.white, fontSize: 23, height: 1.8)),
+            SizedBox(height: 8),
+            Text('আল্লাহর নামে, যিনি পরম করুণাময়, অতি দয়ালু।', style: TextStyle(color: Colors.white, fontSize: 14)),
+            SizedBox(height: 12),
+            Text('প্রতিদিনের আমল হোক সহজ ও সুন্দর', style: TextStyle(color: Color(0xFFFFE7B0), fontWeight: FontWeight.w600)),
+          ]),
+        ),
+        const SizedBox(height: 22),
+        const SectionHeading(title: 'আজকের আমল', subtitle: 'নিয়মিত ছোট আমলও অনেক মূল্যবান'),
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(child: StatCard(icon: Icons.favorite_outline, title: 'প্রিয় দোয়া', value: 'সংরক্ষিত', color: gold)),
+          const SizedBox(width: 10),
+          Expanded(child: StatCard(icon: Icons.fingerprint, title: 'আজকের তাসবিহ', value: '$tasbihCount বার', color: emerald)),
+        ]),
+        const SizedBox(height: 22),
+        const SectionHeading(title: 'আজকের দোয়া', subtitle: 'কুরআন থেকে একটি সংক্ষিপ্ত দোয়া'),
+        const SizedBox(height: 10),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const Text('رَبِّ زِدْنِي عِلْمًا', textDirection: TextDirection.rtl, textAlign: TextAlign.right, style: TextStyle(fontSize: 29, height: 1.8, color: emerald, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              const Text('উচ্চারণ: রব্বি যিদনী ইলমা।', style: TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 5),
+              const Text('অর্থ: হে আমার রব! আমার জ্ঞান বৃদ্ধি করুন।'),
+              const SizedBox(height: 8),
+              const Text('সূরা ত্ব-হা, ২০:১১৪', style: TextStyle(color: emerald, fontSize: 12, fontWeight: FontWeight.w700)),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 12),
+        FilledButton.icon(onPressed: onOpenDuas, icon: const Icon(Icons.arrow_forward), label: const Text('সব দোয়া দেখুন')),
+        const SizedBox(height: 22),
+        const SectionHeading(title: 'দৈনিক স্মরণ', subtitle: 'নিজের সুবিধামতো সময় নির্ধারণ করুন'),
+        const SizedBox(height: 10),
+        const ReminderTile(icon: Icons.wb_sunny_outlined, title: 'সকাল ও সন্ধ্যার যিকির', subtitle: 'রিমাইন্ডার সেটিংস পরবর্তী ধাপে যুক্ত হবে'),
+        const ReminderTile(icon: Icons.nightlight_outlined, title: 'ঘুমানোর আগের দোয়া', subtitle: 'রিমাইন্ডার সেটিংস পরবর্তী ধাপে যুক্ত হবে'),
+      ],
+    );
+  }
+}
+
+class SectionHeading extends StatelessWidget {
+  const SectionHeading({super.key, required this.title, required this.subtitle});
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF173B30))),
+    const SizedBox(height: 3),
+    Text(subtitle, style: const TextStyle(color: Colors.black54, fontSize: 12)),
+  ]);
+}
+
+class StatCard extends StatelessWidget {
+  const StatCard({super.key, required this.icon, required this.title, required this.value, required this.color});
+  final IconData icon;
+  final String title;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Card(child: Padding(
+    padding: const EdgeInsets.all(15),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Icon(icon, color: color, size: 24),
+      const SizedBox(height: 12),
+      Text(title, style: const TextStyle(color: Colors.black54, fontSize: 12)),
+      const SizedBox(height: 3),
+      Text(value, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+    ]),
+  ));
+}
+
+class ReminderTile extends StatelessWidget {
+  const ReminderTile({super.key, required this.icon, required this.title, required this.subtitle});
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) => Card(child: ListTile(
+    leading: CircleAvatar(backgroundColor: emerald.withValues(alpha: .10), child: Icon(icon, color: emerald)),
+    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+    subtitle: Text(subtitle, style: const TextStyle(fontSize: 11)),
+    trailing: const Icon(Icons.chevron_right),
+  ));
+}
+
+class DuaItem {
+  const DuaItem({required this.id, required this.category, required this.title, required this.arabic, required this.pronunciation, required this.meaning, required this.reference});
+  final String id;
+  final String category;
+  final String title;
+  final String arabic;
+  final String pronunciation;
+  final String meaning;
+  final String reference;
+}
+
+const List<DuaItem> duaItems = [
+  DuaItem(id: 'knowledge', category: 'কুরআনের দোয়া', title: 'জ্ঞান বৃদ্ধির দোয়া', arabic: 'رَبِّ زِدْنِي عِلْمًا', pronunciation: 'রব্বি যিদনী ইলমা', meaning: 'হে আমার রব! আমার জ্ঞান বৃদ্ধি করুন।', reference: 'সূরা ত্ব-হা, ২০:১১৪'),
+  DuaItem(id: 'good', category: 'কুরআনের দোয়া', title: 'দুনিয়া ও আখিরাতের কল্যাণ', arabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ', pronunciation: 'রব্বানা আতিনা ফিদ্দুনিয়া হাসানাতাও ওয়াফিল আখিরাতি হাসানাতাও ওয়াকিনা আযাবান নার।', meaning: 'হে আমাদের রব! আমাদের দুনিয়াতে কল্যাণ দিন, আখিরাতেও কল্যাণ দিন এবং আমাদের আগুনের শাস্তি থেকে রক্ষা করুন।', reference: 'সূরা আল-বাকারা, ২:২০১'),
+  DuaItem(id: 'forgiveness', category: 'কুরআনের দোয়া', title: 'ক্ষমা প্রার্থনা', arabic: 'رَبَّنَا ظَلَمْنَا أَنْفُسَنَا وَإِنْ لَمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ', pronunciation: 'রব্বানা যলামনা আনফুসানা ওয়া ইল্লাম তাগফির লানা ওয়া তারহামনা লানাকুনান্না মিনাল খাসিরিন।', meaning: 'হে আমাদের রব! আমরা নিজেদের প্রতি জুলুম করেছি। আপনি যদি আমাদের ক্ষমা না করেন এবং দয়া না করেন, তবে আমরা অবশ্যই ক্ষতিগ্রস্তদের অন্তর্ভুক্ত হব।', reference: 'সূরা আল-আ‘রাফ, ৭:২৩'),
+];
+
+class DuaLibraryPage extends StatefulWidget {
+  const DuaLibraryPage({super.key, required this.favorites, required this.onFavorite});
+  final Set<String> favorites;
+  final ValueChanged<String> onFavorite;
+
+  @override
+  State<DuaLibraryPage> createState() => _DuaLibraryPageState();
+}
+
+class _DuaLibraryPageState extends State<DuaLibraryPage> {
+  String search = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final filtered = duaItems.where((item) => ('${item.title} ${item.category} ${item.meaning}').toLowerCase().contains(search.toLowerCase())).toList();
+    return Scaffold(
+      appBar: AppBar(title: const Text('দোয়ার সংগ্রহ', style: TextStyle(fontWeight: FontWeight.w800))),
+      body: ListView(padding: const EdgeInsets.all(18), children: [
+        TextField(
+          onChanged: (value) => setState(() => search = value),
+          decoration: InputDecoration(hintText: 'দোয়া খুঁজুন...', prefixIcon: const Icon(Icons.search), filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none)),
+        ),
+        const SizedBox(height: 14),
+        Text('${filtered.length}টি দোয়া', style: const TextStyle(color: Colors.black54)),
+        const SizedBox(height: 8),
+        for (final item in filtered)
+          Card(child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                Expanded(child: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
+                IconButton(onPressed: () => widget.onFavorite(item.id), icon: Icon(widget.favorites.contains(item.id) ? Icons.favorite : Icons.favorite_border, color: widget.favorites.contains(item.id) ? Colors.red : emerald)),
+              ]),
+              Text(item.category, style: const TextStyle(color: emerald, fontSize: 12, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 12),
+              Text(item.arabic, textDirection: TextDirection.rtl, textAlign: TextAlign.right, style: const TextStyle(fontSize: 25, height: 1.9, color: emerald)),
+              const SizedBox(height: 10),
+              Text('উচ্চারণ: ${item.pronunciation}', style: const TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 6),
+              Text('অর্থ: ${item.meaning}'),
+              const SizedBox(height: 8),
+              Text(item.reference, style: const TextStyle(color: emerald, fontWeight: FontWeight.w700, fontSize: 12)),
+            ]),
+          )),
+        if (filtered.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: Text('কোনো দোয়া পাওয়া যায়নি।'))),
+      ]),
+    );
+  }
+}
+
+class TasbihPage extends StatelessWidget {
+  const TasbihPage({super.key, required this.count, required this.goal, required this.onIncrement, required this.onReset, required this.onGoalChanged});
+  final int count;
+  final int goal;
+  final VoidCallback onIncrement;
+  final VoidCallback onReset;
+  final ValueChanged<int> onGoalChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = (count / goal).clamp(0.0, 1.0);
+    return Scaffold(
+      appBar: AppBar(title: const Text('ডিজিটাল তাসবিহ', style: TextStyle(fontWeight: FontWeight.w800)), actions: [IconButton(onPressed: onReset, tooltip: 'রিসেট', icon: const Icon(Icons.refresh))]),
+      body: Center(child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          const Text('سُبْحَانَ اللَّهِ', style: TextStyle(fontSize: 30, color: emerald)),
+          const SizedBox(height: 8),
+          const Text('সুবহানাল্লাহ', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 28),
+          SizedBox(width: 230, height: 230, child: Stack(alignment: Alignment.center, children: [
+            SizedBox.expand(child: CircularProgressIndicator(value: progress, strokeWidth: 10, backgroundColor: emerald.withValues(alpha: .10), color: emerald)),
+            Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Text('$count', style: const TextStyle(fontSize: 54, fontWeight: FontWeight.w800, color: Color(0xFF173B30))),
+              Text('লক্ষ্য: $goal', style: const TextStyle(color: Colors.black54)),
+            ]),
+          ])),
+          const SizedBox(height: 28),
+          SizedBox(width: 190, height: 62, child: FilledButton(onPressed: onIncrement, style: FilledButton.styleFrom(shape: const CircleBorder()), child: const Icon(Icons.add, size: 32))),
+          const SizedBox(height: 18),
+          Wrap(spacing: 8, children: [100, 33, 500].map((value) => ChoiceChip(label: Text('$value বার'), selected: goal == value, onSelected: (_) => onGoalChanged(value))).toList()),
+          const SizedBox(height: 8),
+          TextButton(onPressed: onReset, child: const Text('কাউন্টার রিসেট করুন')),
+        ]),
+      )),
+    );
+  }
+}
+
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('সেটিংস', style: TextStyle(fontWeight: FontWeight.w800))),
+      body: ListView(padding: const EdgeInsets.all(18), children: const [
+        Card(child: ListTile(leading: Icon(Icons.language, color: emerald), title: Text('ভাষা'), subtitle: Text('বাংলা (প্রাথমিক)'))),
+        Card(child: ListTile(leading: Icon(Icons.dark_mode_outlined, color: emerald), title: Text('ডার্ক মোড'), subtitle: Text('পরবর্তী ধাপে যুক্ত হবে'))),
+        Card(child: ListTile(leading: Icon(Icons.notifications_active_outlined, color: emerald), title: Text('রিমাইন্ডার'), subtitle: Text('নোটিফিকেশন সেটআপ পরবর্তী ধাপে যুক্ত হবে'))),
+        Card(child: ListTile(leading: Icon(Icons.location_on_outlined, color: emerald), title: Text('অবস্থান ও নামাজের সময়'), subtitle: Text('শহর নির্বাচন ও সময় গণনা পরবর্তী ধাপে যুক্ত হবে'))),
+        Card(child: ListTile(leading: Icon(Icons.info_outline, color: emerald), title: Text('অ্যাপ সম্পর্কে'), subtitle: Text('Dua Reminder - দোয়া রিমাইন্ডার · প্রাথমিক সংস্করণ'))),
+      ]),
+    );
+  }
+}
