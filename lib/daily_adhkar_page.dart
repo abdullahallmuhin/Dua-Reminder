@@ -198,13 +198,13 @@ class _DailyAdhkarPageState extends State<DailyAdhkarPage> {
             Text(item.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
             const SizedBox(height: 10),
             Text(item.arabic, textDirection: TextDirection.rtl, textAlign: TextAlign.right,
-              style: const TextStyle(fontSize: 25, height: 1.9, color: _green)),
+              style: TextStyle(fontSize: 25, height: 1.9, color: Theme.of(context).colorScheme.primary)),
             const SizedBox(height: 8),
             Text('উচ্চারণ: ${item.pronunciation}', style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 5),
             Text('অর্থ: ${item.meaning}'),
             const SizedBox(height: 8),
-            Text(item.reference, style: const TextStyle(color: _green, fontSize: 12, fontWeight: FontWeight.w700)),
+            Text(item.reference, style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 12, fontWeight: FontWeight.w700)),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -218,11 +218,11 @@ class _DailyAdhkarPageState extends State<DailyAdhkarPage> {
                 ),
               ],
             ),
-            LinearProgressIndicator(value: progress, color: _green),
+            LinearProgressIndicator(value: progress, color: Theme.of(context).colorScheme.primary),
             if (count >= item.target)
               const Padding(
                 padding: EdgeInsets.only(top: 8),
-                child: Text('লক্ষ্য পূর্ণ হয়েছে, আলহামদুলিল্লাহ!', style: TextStyle(color: _green, fontWeight: FontWeight.w700)),
+                child: Text('লক্ষ্য পূর্ণ হয়েছে, আলহামদুলিল্লাহ!', style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700)),
               ),
           ],
         ),
@@ -241,7 +241,7 @@ class _DailyAdhkarPageState extends State<DailyAdhkarPage> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: _green.withValues(alpha: .08),
+              color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: .35),
               borderRadius: BorderRadius.circular(18),
             ),
             child: const Text(
