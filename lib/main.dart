@@ -155,7 +155,7 @@ class _MainShellState extends State<MainShell> {
     ];
 
     return Theme(
-      data: darkMode ? ThemeData.dark(useMaterial3: true).copyWith(colorScheme: ColorScheme.fromSeed(seedColor: emerald, brightness: Brightness.dark)) : Theme.of(context),
+      data: buildAppTheme(darkMode ? Brightness.dark : Brightness.light),
       child: Scaffold(
       body: SafeArea(child: IndexedStack(index: selectedIndex, children: pages)),
       bottomNavigationBar: NavigationBar(
