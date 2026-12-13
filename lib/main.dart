@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'daily_adhkar_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -123,6 +124,7 @@ class _MainShellState extends State<MainShell> {
           _saveInt('tasbih_goal', value);
         },
       ),
+      const DailyAdhkarPage(),
       SettingsPage(darkMode: darkMode, onDarkModeChanged: _setDarkMode),
     ];
 
@@ -137,6 +139,7 @@ class _MainShellState extends State<MainShell> {
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'হোম'),
           NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'দোয়া'),
           NavigationDestination(icon: Icon(Icons.fingerprint), label: 'তাসবিহ'),
+          NavigationDestination(icon: Icon(Icons.wb_twilight_outlined), label: 'যিকির'),
           NavigationDestination(icon: Icon(Icons.settings_outlined), label: 'সেটিংস'),
         ],
       ),
