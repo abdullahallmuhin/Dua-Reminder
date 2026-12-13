@@ -106,7 +106,7 @@ class _DailyAdhkarPageState extends State<DailyAdhkarPage> {
     return '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
   }
 
-  String _storageKey(String id) => 'adhkar_$_dateKey_$id';
+  String _storageKey(String id) => 'adhkar_${_dateKey}_$id';
 
   Future<void> _loadCounts() async {
     final prefs = await SharedPreferences.getInstance();
