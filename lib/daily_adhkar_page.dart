@@ -53,6 +53,48 @@ const List<_Dhikr> _dailyDhikr = [
   ),
 ];
 
+const List<_Dhikr> _morningDhikr = [
+  _Dhikr(
+    id: 'morning_bismillah_protection',
+    title: 'বিসমিল্লাহিল্লাযী লা ইয়াদুররু',
+    arabic: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
+    pronunciation: 'বিসমিল্লাহিল্লাযী লা ইয়াদুররু মা‘আসমিহি শাইউন ফিল আরদি ওয়ালা ফিস সামা-ই, ওয়া হুয়াস সামী‘উল ‘আলীম।',
+    meaning: 'আল্লাহর নামে, যাঁর নামের বরকতে আসমান ও জমিনের কোনো কিছুই ক্ষতি করতে পারে না। তিনি সর্বশ্রোতা, সর্বজ্ঞ।',
+    target: 3,
+    reference: 'সুনান আবু দাউদ ৫০৮৮; জামে আত-তিরমিযি ৩৩৮৮',
+  ),
+  _Dhikr(
+    id: 'morning_subhanallah_100',
+    title: 'সুবহানাল্লাহি ওয়া বিহামদিহি',
+    arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
+    pronunciation: 'সুবহানাল্লাহি ওয়া বিহামদিহি',
+    meaning: 'আল্লাহর পবিত্রতা ও প্রশংসা ঘোষণা করছি।',
+    target: 100,
+    reference: 'সহিহ মুসলিম ২৬৯২',
+  ),
+];
+
+const List<_Dhikr> _eveningDhikr = [
+  _Dhikr(
+    id: 'evening_bismillah_protection',
+    title: 'বিসমিল্লাহিল্লাযী লা ইয়াদুররু',
+    arabic: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
+    pronunciation: 'বিসমিল্লাহিল্লাযী লা ইয়াদুররু মা‘আসমিহি শাইউন ফিল আরদি ওয়ালা ফিস সামা-ই, ওয়া হুয়াস সামী‘উল ‘আলীম।',
+    meaning: 'আল্লাহর নামে, যাঁর নামের বরকতে আসমান ও জমিনের কোনো কিছুই ক্ষতি করতে পারে না। তিনি সর্বশ্রোতা, সর্বজ্ঞ।',
+    target: 3,
+    reference: 'সুনান আবু দাউদ ৫০৮৮; জামে আত-তিরমিযি ৩৩৮৮',
+  ),
+  _Dhikr(
+    id: 'evening_subhanallah_100',
+    title: 'সুবহানাল্লাহি ওয়া বিহামদিহি',
+    arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
+    pronunciation: 'সুবহানাল্লাহি ওয়া বিহামদিহি',
+    meaning: 'আল্লাহর পবিত্রতা ও প্রশংসা ঘোষণা করছি।',
+    target: 100,
+    reference: 'সহিহ মুসলিম ২৬৯২',
+  ),
+];
+
 const List<_Dhikr> _afterPrayer = [
   _Dhikr(
     id: 'subhanallah_33',
@@ -111,7 +153,7 @@ class _DailyAdhkarPageState extends State<DailyAdhkarPage> {
   Future<void> _loadCounts() async {
     final prefs = await SharedPreferences.getInstance();
     _dateKey = _todayKey();
-    for (final item in [..._dailyDhikr, ..._afterPrayer]) {
+    for (final item in [..._dailyDhikr, ..._morningDhikr, ..._eveningDhikr, ..._afterPrayer]) {
       _counts[item.id] = prefs.getInt(_storageKey(item.id)) ?? 0;
     }
     if (mounted) setState(() => _loading = false);
@@ -209,6 +251,10 @@ class _DailyAdhkarPageState extends State<DailyAdhkarPage> {
           ),
           const SizedBox(height: 22),
           _section('দৈনিক যিকির', 'হাদিসে বর্ণিত যিকির ও নির্ধারিত আমল', _dailyDhikr),
+          const SizedBox(height: 12),
+          _section('সকালের যিকির', 'সকালের নির্ধারিত যিকির; হাদিসে বর্ণিত সংখ্যা অনুযায়ী', _morningDhikr),
+          const SizedBox(height: 12),
+          _section('সন্ধ্যার যিকির', 'সন্ধ্যার নির্ধারিত যিকির; হাদিসে বর্ণিত সংখ্যা অনুযায়ী', _eveningDhikr),
           const SizedBox(height: 12),
           _section('নামাজের পরের তাসবিহ', 'প্রতি ফরজ নামাজের পরের তাসবিহের গণনা', _afterPrayer),
           const SizedBox(height: 8),
