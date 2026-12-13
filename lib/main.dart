@@ -302,7 +302,7 @@ class TasbihPage extends StatelessWidget {
     final progress = (count / goal).clamp(0.0, 1.0);
     return Scaffold(
       appBar: AppBar(title: const Text('ডিজিটাল তাসবিহ', style: TextStyle(fontWeight: FontWeight.w800)), actions: [IconButton(onPressed: onReset, tooltip: 'রিসেট', icon: const Icon(Icons.refresh))]),
-      body: Center(child: Padding(
+      body: SingleChildScrollView(child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           const Text('سُبْحَانَ اللَّهِ', style: TextStyle(fontSize: 30, color: emerald)),
