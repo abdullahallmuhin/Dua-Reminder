@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const Color _green = Color(0xFF087F5B);
-
 class _Dhikr {
   const _Dhikr({
     required this.id,
@@ -220,8 +218,8 @@ class _DailyAdhkarPageState extends State<DailyAdhkarPage> {
             ),
             LinearProgressIndicator(value: progress, color: Theme.of(context).colorScheme.primary),
             if (count >= item.target)
-              const Padding(
-                padding: EdgeInsets.only(top: 8),
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
                 child: Text('লক্ষ্য পূর্ণ হয়েছে, আলহামদুলিল্লাহ!', style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700)),
               ),
           ],
