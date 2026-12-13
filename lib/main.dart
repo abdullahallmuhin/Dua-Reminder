@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,6 +16,7 @@ class DuaReminderApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Dua Reminder - দোয়া রিমাইন্ডার',
+      themeMode: ThemeMode.system,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -55,7 +57,44 @@ class _MainShellState extends State<MainShell> {
   int selectedIndex = 0;
   int tasbihCount = 0;
   int tasbihGoal = 100;
+  bool darkMode = false;
+  bool loaded = false;
   final Set<String> favorites = <String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPreferences();
+  }
+
+  Future<void> _loadPreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      tasbihCount = prefs.getInt('tasbih_count') ?? 0;
+      tasbihGoal = prefs.getInt('tasbih_goal') ?? 100;
+      darkMode = prefs.getBool('dark_mode') ?? false;
+      favorites.addAll(prefs.getStringList('favorites') ?? const []);
+      loaded = true;
+    });
+  }
+
+  Future<void> _saveInt(String key, int value) async =>
+      (await SharedPreferences.getInstance()).setInt(key, value);
+
+  Future<void> _toggleFavorite(String id) async {
+    setState(() {
+      if (!favorites.add(id)) favorites.remove(id);
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('favorites', favorites.toList());
+  }
+
+  Future<void> _setDarkMode(bool value) async {
+    setState(() => darkMode = value);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('dark_mode', value);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,21 +105,30 @@ class _MainShellState extends State<MainShell> {
       ),
       DuaLibraryPage(
         favorites: favorites,
-        onFavorite: (id) => setState(() {
-          if (!favorites.add(id)) favorites.remove(id);
-        }),
+        onFavorite: _toggleFavorite,
       ),
       TasbihPage(
         count: tasbihCount,
         goal: tasbihGoal,
-        onIncrement: () => setState(() => tasbihCount++),
-        onReset: () => setState(() => tasbihCount = 0),
-        onGoalChanged: (value) => setState(() => tasbihGoal = value),
+        onIncrement: () {
+          setState(() => tasbihCount++);
+          _saveInt('tasbih_count', tasbihCount);
+        },
+        onReset: () {
+          setState(() => tasbihCount = 0);
+          _saveInt('tasbih_count', 0);
+        },
+        onGoalChanged: (value) {
+          setState(() => tasbihGoal = value);
+          _saveInt('tasbih_goal', value);
+        },
       ),
-      const SettingsPage(),
+      SettingsPage(darkMode: darkMode, onDarkModeChanged: _setDarkMode),
     ];
 
-    return Scaffold(
+    return Theme(
+      data: darkMode ? ThemeData.dark(useMaterial3: true).copyWith(colorScheme: ColorScheme.fromSeed(seedColor: emerald, brightness: Brightness.dark)) : Theme.of(context),
+      child: Scaffold(
       body: SafeArea(child: IndexedStack(index: selectedIndex, children: pages)),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex,
@@ -92,7 +140,7 @@ class _MainShellState extends State<MainShell> {
           NavigationDestination(icon: Icon(Icons.settings_outlined), label: 'সেটিংস'),
         ],
       ),
-    );
+    ));
   }
 }
 
@@ -329,15 +377,17 @@ class TasbihPage extends StatelessWidget {
 }
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({super.key, required this.darkMode, required this.onDarkModeChanged});
+  final bool darkMode;
+  final ValueChanged<bool> onDarkModeChanged;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('সেটিংস', style: TextStyle(fontWeight: FontWeight.w800))),
-      body: ListView(padding: const EdgeInsets.all(18), children: const [
-        Card(child: ListTile(leading: Icon(Icons.language, color: emerald), title: Text('ভাষা'), subtitle: Text('বাংলা (প্রাথমিক)'))),
-        Card(child: ListTile(leading: Icon(Icons.dark_mode_outlined, color: emerald), title: Text('ডার্ক মোড'), subtitle: Text('পরবর্তী ধাপে যুক্ত হবে'))),
+      body: ListView(padding: const EdgeInsets.all(18), children: [
+        const Card(child: ListTile(leading: Icon(Icons.language, color: emerald), title: Text('ভাষা'), subtitle: Text('বাংলা (প্রাথমিক)'))),
+        Card(child: SwitchListTile(secondary: const Icon(Icons.dark_mode_outlined, color: emerald), title: const Text('ডার্ক মোড'), subtitle: const Text('রাতে আরামদায়কভাবে ব্যবহার করুন'), value: darkMode, onChanged: onDarkModeChanged)),
         Card(child: ListTile(leading: Icon(Icons.notifications_active_outlined, color: emerald), title: Text('রিমাইন্ডার'), subtitle: Text('নোটিফিকেশন সেটআপ পরবর্তী ধাপে যুক্ত হবে'))),
         Card(child: ListTile(leading: Icon(Icons.location_on_outlined, color: emerald), title: Text('অবস্থান ও নামাজের সময়'), subtitle: Text('শহর নির্বাচন ও সময় গণনা পরবর্তী ধাপে যুক্ত হবে'))),
         Card(child: ListTile(leading: Icon(Icons.info_outline, color: emerald), title: Text('অ্যাপ সম্পর্কে'), subtitle: Text('Dua Reminder - দোয়া রিমাইন্ডার · প্রাথমিক সংস্করণ'))),
