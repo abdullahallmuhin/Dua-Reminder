@@ -10,6 +10,55 @@ void main() {
 const Color emerald = Color(0xFF087F5B);
 const Color gold = Color(0xFFD6A84F);
 
+ThemeData buildAppTheme(Brightness brightness) {
+  final isDark = brightness == Brightness.dark;
+  final scheme = ColorScheme.fromSeed(
+    seedColor: emerald,
+    brightness: brightness,
+    primary: isDark ? const Color(0xFF72D6B0) : emerald,
+    secondary: gold,
+    surface: isDark ? const Color(0xFF17231E) : const Color(0xFFFFFFFF),
+  );
+  return ThemeData(
+    useMaterial3: true,
+    brightness: brightness,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: isDark ? const Color(0xFF101915) : const Color(0xFFF7FAF8),
+    appBarTheme: AppBarTheme(
+      backgroundColor: isDark ? const Color(0xFF101915) : const Color(0xFFF7FAF8),
+      foregroundColor: scheme.onSurface,
+      centerTitle: false,
+    ),
+    cardTheme: CardThemeData(
+      color: scheme.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .55)),
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: scheme.surfaceContainerHighest.withValues(alpha: .55),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide.none,
+      ),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: scheme.surface,
+      indicatorColor: scheme.primaryContainer,
+      labelTextStyle: WidgetStatePropertyAll(
+        TextStyle(color: scheme.onSurface, fontWeight: FontWeight.w600),
+      ),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? scheme.primary : null),
+    ),
+  );
+}
+
 class DuaReminderApp extends StatelessWidget {
   const DuaReminderApp({super.key});
 
@@ -17,31 +66,10 @@ class DuaReminderApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Dua Reminder - দোয়া রিমাইন্ডার',
+      theme: buildAppTheme(Brightness.light),
+      darkTheme: buildAppTheme(Brightness.dark),
       themeMode: ThemeMode.system,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: emerald,
-          primary: emerald,
-          secondary: gold,
-          surface: const Color(0xFFF7FAF8),
-        ),
-        scaffoldBackgroundColor: const Color(0xFFF7FAF8),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFFF7FAF8),
-          foregroundColor: Color(0xFF173B30),
-          centerTitle: false,
-        ),
-        cardTheme: CardThemeData(
-          color: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0xFFE7EEE9)),
-          ),
-        ),
-      ),
       home: const MainShell(),
     );
   }
@@ -59,7 +87,6 @@ class _MainShellState extends State<MainShell> {
   int tasbihCount = 0;
   int tasbihGoal = 100;
   bool darkMode = false;
-  bool loaded = false;
   final Set<String> favorites = <String>{};
 
   @override
@@ -76,7 +103,6 @@ class _MainShellState extends State<MainShell> {
       tasbihGoal = prefs.getInt('tasbih_goal') ?? 100;
       darkMode = prefs.getBool('dark_mode') ?? false;
       favorites.addAll(prefs.getStringList('favorites') ?? const []);
-      loaded = true;
     });
   }
 
@@ -168,7 +194,7 @@ class HomePage extends StatelessWidget {
             const SizedBox(width: 12),
             const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('আসসালামু আলাইকুম', style: TextStyle(fontSize: 14, color: Colors.black54)),
-              Text('দোয়া রিমাইন্ডার', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Color(0xFF173B30))),
+              Text('দোয়া রিমাইন্ডার', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
             ])),
             const Icon(Icons.notifications_none_rounded, color: emerald, size: 27),
           ],
@@ -232,9 +258,9 @@ class SectionHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF173B30))),
+    Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
     const SizedBox(height: 3),
-    Text(subtitle, style: const TextStyle(color: Colors.black54, fontSize: 12)),
+    Text(subtitle, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12)),
   ]);
 }
 
@@ -251,9 +277,9 @@ class StatCard extends StatelessWidget {
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Icon(icon, color: color, size: 24),
       const SizedBox(height: 12),
-      Text(title, style: const TextStyle(color: Colors.black54, fontSize: 12)),
+      Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12)),
       const SizedBox(height: 3),
-      Text(value, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+      Text(value, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Theme.of(context).colorScheme.onSurface)),
     ]),
   ));
 }
@@ -266,9 +292,9 @@ class ReminderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(child: ListTile(
-    leading: CircleAvatar(backgroundColor: emerald.withValues(alpha: .10), child: Icon(icon, color: emerald)),
+    leading: CircleAvatar(backgroundColor: emerald.withValues(alpha: .10), child: Icon(icon, color: Theme.of(context).colorScheme.primary)),
     title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-    subtitle: Text(subtitle, style: const TextStyle(fontSize: 11)),
+    subtitle: Text(subtitle, style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
     trailing: const Icon(Icons.chevron_right),
   ));
 }
@@ -310,10 +336,10 @@ class _DuaLibraryPageState extends State<DuaLibraryPage> {
       body: ListView(padding: const EdgeInsets.all(18), children: [
         TextField(
           onChanged: (value) => setState(() => search = value),
-          decoration: InputDecoration(hintText: 'দোয়া খুঁজুন...', prefixIcon: const Icon(Icons.search), filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none)),
+          decoration: InputDecoration(hintText: 'দোয়া খুঁজুন...', prefixIcon: const Icon(Icons.search), filled: true, fillColor: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: .55), border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none)),
         ),
         const SizedBox(height: 14),
-        Text('${filtered.length}টি দোয়া', style: const TextStyle(color: Colors.black54)),
+        Text('${filtered.length}টি দোয়া', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
         const SizedBox(height: 8),
         for (final item in filtered)
           Card(child: Padding(
@@ -323,15 +349,15 @@ class _DuaLibraryPageState extends State<DuaLibraryPage> {
                 Expanded(child: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
                 IconButton(onPressed: () => widget.onFavorite(item.id), icon: Icon(widget.favorites.contains(item.id) ? Icons.favorite : Icons.favorite_border, color: widget.favorites.contains(item.id) ? Colors.red : emerald)),
               ]),
-              Text(item.category, style: const TextStyle(color: emerald, fontSize: 12, fontWeight: FontWeight.w700)),
+              Text(item.category, style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 12, fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
-              Text(item.arabic, textDirection: TextDirection.rtl, textAlign: TextAlign.right, style: const TextStyle(fontSize: 25, height: 1.9, color: emerald)),
+              Text(item.arabic, textDirection: TextDirection.rtl, textAlign: TextAlign.right, style: TextStyle(fontSize: 25, height: 1.9, color: Theme.of(context).colorScheme.primary)),
               const SizedBox(height: 10),
               Text('উচ্চারণ: ${item.pronunciation}', style: const TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
               Text('অর্থ: ${item.meaning}'),
               const SizedBox(height: 8),
-              Text(item.reference, style: const TextStyle(color: emerald, fontWeight: FontWeight.w700, fontSize: 12)),
+              Text(item.reference, style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700, fontSize: 12)),
             ]),
           )),
         if (filtered.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: Text('কোনো দোয়া পাওয়া যায়নি।'))),
@@ -361,10 +387,10 @@ class TasbihPage extends StatelessWidget {
           const Text('সুবহানাল্লাহ', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 28),
           SizedBox(width: 230, height: 230, child: Stack(alignment: Alignment.center, children: [
-            SizedBox.expand(child: CircularProgressIndicator(value: progress, strokeWidth: 10, backgroundColor: emerald.withValues(alpha: .10), color: emerald)),
+            SizedBox.expand(child: CircularProgressIndicator(value: progress, strokeWidth: 10, backgroundColor: Theme.of(context).colorScheme.primaryContainer, color: Theme.of(context).colorScheme.primary)),
             Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Text('$count', style: const TextStyle(fontSize: 54, fontWeight: FontWeight.w800, color: Color(0xFF173B30))),
-              Text('লক্ষ্য: $goal', style: const TextStyle(color: Colors.black54)),
+              Text('লক্ষ্য: $goal', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
             ]),
           ])),
           const SizedBox(height: 28),
@@ -390,7 +416,7 @@ class SettingsPage extends StatelessWidget {
       appBar: AppBar(title: const Text('সেটিংস', style: TextStyle(fontWeight: FontWeight.w800))),
       body: ListView(padding: const EdgeInsets.all(18), children: [
         const Card(child: ListTile(leading: Icon(Icons.language, color: emerald), title: Text('ভাষা'), subtitle: Text('বাংলা (প্রাথমিক)'))),
-        Card(child: SwitchListTile(secondary: const Icon(Icons.dark_mode_outlined, color: emerald), title: const Text('ডার্ক মোড'), subtitle: const Text('রাতে আরামদায়কভাবে ব্যবহার করুন'), value: darkMode, onChanged: onDarkModeChanged)),
+        Card(child: SwitchListTile(secondary: Icon(Icons.dark_mode_outlined, color: Theme.of(context).colorScheme.primary), title: const Text('ডার্ক মোড'), subtitle: const Text('রাতে আরামদায়কভাবে ব্যবহার করুন'), value: darkMode, onChanged: onDarkModeChanged)),
         Card(child: ListTile(leading: Icon(Icons.notifications_active_outlined, color: emerald), title: Text('রিমাইন্ডার'), subtitle: Text('নোটিফিকেশন সেটআপ পরবর্তী ধাপে যুক্ত হবে'))),
         Card(child: ListTile(leading: Icon(Icons.location_on_outlined, color: emerald), title: Text('অবস্থান ও নামাজের সময়'), subtitle: Text('শহর নির্বাচন ও সময় গণনা পরবর্তী ধাপে যুক্ত হবে'))),
         Card(child: ListTile(leading: Icon(Icons.info_outline, color: emerald), title: Text('অ্যাপ সম্পর্কে'), subtitle: Text('Dua Reminder - দোয়া রিমাইন্ডার · প্রাথমিক সংস্করণ'))),
