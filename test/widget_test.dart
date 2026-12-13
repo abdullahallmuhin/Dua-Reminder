@@ -4,12 +4,15 @@ import 'package:dua_reminder/main.dart';
 void main() {
   testWidgets('home screen loads and bottom navigation opens tasbih', (tester) async {
     await tester.pumpWidget(const DuaReminderApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
 
     expect(find.text('দোয়া রিমাইন্ডার'), findsOneWidget);
     expect(find.text('আজকের আমল'), findsOneWidget);
 
     await tester.tap(find.text('তাসবিহ').last);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
 
     expect(find.text('ডিজিটাল তাসবিহ'), findsOneWidget);
     expect(find.text('সুবহানাল্লাহ'), findsOneWidget);
