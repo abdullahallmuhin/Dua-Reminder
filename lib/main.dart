@@ -193,7 +193,7 @@ class HomePage extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('আসসালামু আলাইকুম', style: TextStyle(fontSize: 14, color: Colors.black54)),
+              Text('আসসালামু আলাইকুম', style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurfaceVariant)),
               Text('দোয়া রিমাইন্ডার', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
             ])),
             const Icon(Icons.notifications_none_rounded, color: emerald, size: 27),
@@ -389,7 +389,7 @@ class TasbihPage extends StatelessWidget {
           SizedBox(width: 230, height: 230, child: Stack(alignment: Alignment.center, children: [
             SizedBox.expand(child: CircularProgressIndicator(value: progress, strokeWidth: 10, backgroundColor: Theme.of(context).colorScheme.primaryContainer, color: Theme.of(context).colorScheme.primary)),
             Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text('$count', style: const TextStyle(fontSize: 54, fontWeight: FontWeight.w800, color: Color(0xFF173B30))),
+              Text('$count', style: TextStyle(fontSize: 54, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
               Text('লক্ষ্য: $goal', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
             ]),
           ])),
