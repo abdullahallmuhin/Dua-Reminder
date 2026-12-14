@@ -10,6 +10,17 @@
 - Show Fajr, sunrise, Dhuhr, Asr, Maghrib and Isha, next-prayer countdown, daily/monthly schedule, and per-prayer notification controls.
 - Explain that local mosque jama'ah/iqamah times can differ from the beginning-of-prayer times.
 
+### Full adhan audio and selectable recordings
+- Include the adhan audio recordings supplied by the user in this project, including the separately identified Fajr adhan recording.
+- Provide an in-app Adhan Audio Library where users can listen to a preview of each available recording before choosing it.
+- Let the user choose a preferred recording as the default for all prayer notifications.
+- Also allow an optional per-prayer override, so Fajr, Dhuhr, Asr, Maghrib and Isha can each use a different selected recording.
+- Display clear recording names and playback duration; provide play/pause/stop controls and a way to restore the default selection.
+- At each enabled prayer notification, play the complete selected adhan recording—not a short notification sound. Use Android-compatible background audio/foreground-service and notification handling, with required permissions and battery/background limitations explained to the user.
+- Keep adhan audio alerts independently configurable for each prayer; do not silently enable them without user consent.
+- Verify every supplied audio file can be decoded and played to completion. Preserve the special Fajr wording in the Fajr recording; do not trim or substitute it with an ordinary adhan recording.
+- Do not claim the recordings are bundled in a release until the actual audio files have been added to app assets and the release build has been tested.
+
 ### Bangladesh administrative location selector
 Provide cascading selectors for:
 1. Division (বিভাগ)
@@ -43,3 +54,4 @@ Requirements:
 - Test representative locations across all 8 divisions and validate administrative hierarchy counts against an authoritative current dataset.
 - Test language switching on every screen, including RTL layout and notification text.
 - Test notification permission, scheduling, and per-prayer toggles on supported Android versions.
+- Test each bundled adhan recording from preview through complete background playback, including screen locked and app backgrounded, on supported Android versions.
