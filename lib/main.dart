@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'daily_adhkar_page.dart';
+import 'audio_speech_button.dart';
+import 'prayer_times_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -244,8 +246,8 @@ class HomePage extends StatelessWidget {
         const SizedBox(height: 22),
         const SectionHeading(title: 'দৈনিক স্মরণ', subtitle: 'নিজের সুবিধামতো সময় নির্ধারণ করুন'),
         const SizedBox(height: 10),
-        const ReminderTile(icon: Icons.wb_sunny_outlined, title: 'সকাল ও সন্ধ্যার যিকির', subtitle: 'রিমাইন্ডার সেটিংস পরবর্তী ধাপে যুক্ত হবে'),
-        const ReminderTile(icon: Icons.nightlight_outlined, title: 'ঘুমানোর আগের দোয়া', subtitle: 'রিমাইন্ডার সেটিংস পরবর্তী ধাপে যুক্ত হবে'),
+        const ReminderTile(icon: Icons.wb_sunny_outlined, title: 'সকাল ও সন্ধ্যার যিকির', subtitle: 'নোটিফিকেশন রিমাইন্ডার সেটিংসে চালু করা যাবে'),
+        const ReminderTile(icon: Icons.nightlight_outlined, title: 'ঘুমানোর আগের দোয়া', subtitle: 'নোটিফিকেশন রিমাইন্ডার সেটিংসে চালু করা যাবে'),
       ],
     );
   }
@@ -357,6 +359,8 @@ class _DuaLibraryPageState extends State<DuaLibraryPage> {
               const SizedBox(height: 6),
               Text('অর্থ: ${item.meaning}'),
               const SizedBox(height: 8),
+              Align(alignment: Alignment.centerLeft, child: AudioSpeechButton(text: item.arabic)),
+              const SizedBox(height: 8),
               Text(item.reference, style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700, fontSize: 12)),
             ]),
           )),
@@ -418,7 +422,7 @@ class SettingsPage extends StatelessWidget {
         const Card(child: ListTile(leading: Icon(Icons.language, color: emerald), title: Text('ভাষা'), subtitle: Text('বাংলা (প্রাথমিক)'))),
         Card(child: SwitchListTile(secondary: Icon(Icons.dark_mode_outlined, color: Theme.of(context).colorScheme.primary), title: const Text('ডার্ক মোড'), subtitle: const Text('রাতে আরামদায়কভাবে ব্যবহার করুন'), value: darkMode, onChanged: onDarkModeChanged)),
         Card(child: ListTile(leading: Icon(Icons.notifications_active_outlined, color: emerald), title: Text('রিমাইন্ডার'), subtitle: Text('নোটিফিকেশন সেটআপ পরবর্তী ধাপে যুক্ত হবে'))),
-        Card(child: ListTile(leading: Icon(Icons.location_on_outlined, color: emerald), title: Text('অবস্থান ও নামাজের সময়'), subtitle: Text('শহর নির্বাচন ও সময় গণনা পরবর্তী ধাপে যুক্ত হবে'))),
+        Card(child: ListTile(leading: Icon(Icons.location_on_outlined, color: emerald), title: Text('অবস্থান ও নামাজের সময়'), subtitle: Text('শহর ও গণনা-পদ্ধতি নির্বাচন'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrayerTimesPage())))),
         Card(child: ListTile(leading: Icon(Icons.info_outline, color: emerald), title: Text('অ্যাপ সম্পর্কে'), subtitle: Text('Dua Reminder - দোয়া রিমাইন্ডার · প্রাথমিক সংস্করণ'))),
       ]),
     );
