@@ -108,8 +108,8 @@ jobs:
               raise SystemExit('Could not enable core library desugaring in compileOptions')
           if 'desugar_jdk_libs' not in source:
               source, count = re.subn(r'(dependencies\s*\{)', r'\1\n' + dep, source, count=1)
-              if count != 1:
-                  raise SystemExit('Could not add desugar_jdk_libs dependency')
+              if count == 0:
+                  source += '\n\ndependencies {\n' + dep + '\n}\n'
           gradle.write_text(source)
           print(f'Enabled core library desugaring in {gradle}')
           PY
