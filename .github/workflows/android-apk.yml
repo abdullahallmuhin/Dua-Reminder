@@ -90,16 +90,16 @@ jobs:
           source = gradle.read_text()
           if gradle.suffix == '.kts':
               source = re.sub(
-                  r'(compileOptions\\s*\\{)',
-                  r'\\1\\n        isCoreLibraryDesugaringEnabled = true',
+                  r'(compileOptions\s*\{)',
+                  r'\1\n        isCoreLibraryDesugaringEnabled = true',
                   source,
                   count=1,
               )
               dep = '    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")'
           else:
               source = re.sub(
-                  r'(compileOptions\\s*\\{)',
-                  r'\\1\\n        coreLibraryDesugaringEnabled true',
+                  r'(compileOptions\s*\{)',
+                  r'\1\n        coreLibraryDesugaringEnabled true',
                   source,
                   count=1,
               )
@@ -107,7 +107,7 @@ jobs:
           if 'isCoreLibraryDesugaringEnabled' not in source and 'coreLibraryDesugaringEnabled true' not in source:
               raise SystemExit('Could not enable core library desugaring in compileOptions')
           if 'desugar_jdk_libs' not in source:
-              source, count = re.subn(r'(dependencies\\s*\\{)', r'\\1\\n' + dep, source, count=1)
+              source, count = re.subn(r'(dependencies\s*\{)', r'\1\n' + dep, source, count=1)
               if count != 1:
                   raise SystemExit('Could not add desugar_jdk_libs dependency')
           gradle.write_text(source)
