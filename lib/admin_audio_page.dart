@@ -108,7 +108,7 @@ class _AdminAudioPageState extends State<AdminAudioPage> {
           if (_records.isEmpty) const Text('এখনো কোনো অডিও আপলোড করা হয়নি।'),
           for (final row in _records) Card(child: ListTile(
             title: Text(row['title'] as String? ?? row['dua_id'] as String),
-            subtitle: Text('ID: \${row['dua_id']}'),
+            subtitle: Text("ID: ${row['dua_id']}"),
             trailing: IconButton(tooltip: 'অডিও মুছুন', onPressed: _busy ? null : () => _delete(row),
               icon: const Icon(Icons.delete_outline, color: Colors.red)),
           )),
