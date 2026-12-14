@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
@@ -19,8 +20,22 @@ class AudioLibraryService {
     return user != null && user.appMetadata['role'] == 'admin';
   }
   static Future<Map<String, dynamic>?> getAudio(String duaId) async {
-    if (!isConfigured) return null;
-    return await client.from('dua_audio').select('dua_id,title,storage_path,updated_at').eq('dua_id', duaId).maybeSingle();
+    final prefs = await SharedPreferences.getInstance();
+    if (isConfigured) {
+      try {
+        final row = await client.from('dua_audio').select('dua_id,title,storage_path,updated_at').eq('dua_id', duaId).maybeSingle();
+        if (row != null) {
+          await prefs.setString('audio_path_$duaId', row['storage_path'] as String);
+          await prefs.setString('audio_title_$duaId', row['title'] as String? ?? '');
+          return row;
+        }
+      } catch (_) {
+        // A previously cached recording can still be played offline.
+      }
+    }
+    final cachedPath = prefs.getString('audio_path_$duaId');
+    if (cachedPath == null) return null;
+    return {'dua_id': duaId, 'title': prefs.getString('audio_title_$duaId') ?? '', 'storage_path': cachedPath};
   }
   static String publicUrl(String storagePath) => client.storage.from(audioBucket).getPublicUrl(storagePath);
   static String _safeId(String value) => value.toLowerCase().replaceAll(RegExp(r'[^a-z0-9_-]'), '_');
