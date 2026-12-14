@@ -58,6 +58,18 @@ jobs:
               s = s.replace('    </application>', receivers + '    </application>', 1)
           p.write_text(s)
           PY
+      - name: Set app display name
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          import re
+          s, n = re.subn(r'android:label="[^"]*"', 'android:label="Dua Reminder"', s, count=1)
+          if n == 0:
+              raise SystemExit('Android app label not found')
+          p.write_text(s)
+          PY
       - name: Set Android compile SDK
         run: |
           if [ -f android/app/build.gradle.kts ]; then
