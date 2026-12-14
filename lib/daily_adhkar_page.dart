@@ -50,8 +50,7 @@ const List<_Dhikr> _dailyDhikr = [
     meaning: 'আল্লাহ ছাড়া কোনো সত্য উপাস্য নেই। তিনি এক, তাঁর কোনো শরিক নেই। রাজত্ব ও প্রশংসা তাঁরই এবং তিনি সবকিছুর ওপর ক্ষমতাবান।',
     target: 100,
     reference: 'সহিহ বুখারি, ৩২৯৩; সহিহ মুসলিম, ২৬৯১',
-  
-,
+  ),
 
   _Dhikr(
     id: 'daily_hauqala',
@@ -132,7 +131,7 @@ const List<_Dhikr> _afterPrayer = [
     pronunciation: 'সুবহানাল্লাহ',
     meaning: 'আল্লাহ পবিত্র ও মহান।',
     target: 33,
-    reference: 'সহিহ মুসলিম, ৫৯৬',
+    reference: 'সহিহ মুসলিম, ৫৯৭',
   ),
   _Dhikr(
     id: 'alhamdulillah_33',
