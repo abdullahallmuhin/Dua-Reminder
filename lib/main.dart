@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'reminder_settings_page.dart';
+import 'reminder_service.dart';
 import 'daily_adhkar_page.dart';
 import 'audio_speech_button.dart';
 import 'prayer_times_page.dart';
@@ -13,6 +15,7 @@ import 'dua_catalog_extra.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AudioLibraryService.initialize();
+  await ReminderService.instance.initialize();
   runApp(const DuaReminderApp());
 }
 
@@ -343,15 +346,15 @@ class _DuaLibraryPageState extends State<DuaLibraryPage> {
         const SizedBox(height: 14),
         Text('${filtered.length}টি দোয়া', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
         const SizedBox(height: 8),
-        for (final item in filtered)
-          Card(child: Padding(
+        for (var index = 0; index < filtered.length; index++)
+          Builder(builder: (context) { final item = filtered[index]; return Card(child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
                 Expanded(child: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
                 IconButton(onPressed: () => widget.onFavorite(item.id), icon: Icon(widget.favorites.contains(item.id) ? Icons.favorite : Icons.favorite_border, color: widget.favorites.contains(item.id) ? Colors.red : emerald)),
               ]),
-              Text(item.category, style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 12, fontWeight: FontWeight.w700)),
+              Text('ক্রমিক ${index + 1}  •  ${item.category}', style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 12, fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
               Text(item.arabic, textDirection: TextDirection.rtl, textAlign: TextAlign.right, style: TextStyle(fontSize: 25, height: 1.9, color: Theme.of(context).colorScheme.primary)),
               const SizedBox(height: 10),
@@ -364,7 +367,7 @@ class _DuaLibraryPageState extends State<DuaLibraryPage> {
               const SizedBox(height: 8),
               Text(item.reference, style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700, fontSize: 12)),
             ]),
-          )),
+          )); }),
         if (filtered.isEmpty) const Padding(padding: EdgeInsets.all(30), child: Center(child: Text('কোনো দোয়া পাওয়া যায়নি।'))),
       ]),
     );
@@ -436,7 +439,7 @@ class SettingsPage extends StatelessWidget {
       body: ListView(padding: const EdgeInsets.all(18), children: [
         const Card(child: ListTile(leading: Icon(Icons.language, color: emerald), title: Text('ভাষা'), subtitle: Text('বাংলা (প্রাথমিক)'))),
         Card(child: SwitchListTile(secondary: Icon(Icons.dark_mode_outlined, color: Theme.of(context).colorScheme.primary), title: const Text('ডার্ক মোড'), subtitle: const Text('রাতে আরামদায়কভাবে ব্যবহার করুন'), value: darkMode, onChanged: onDarkModeChanged)),
-        Card(child: ListTile(leading: Icon(Icons.notifications_active_outlined, color: emerald), title: Text('রিমাইন্ডার'), subtitle: Text('নোটিফিকেশন সেটআপ পরবর্তী ধাপে যুক্ত হবে'))),
+        Card(child: ListTile(leading: Icon(Icons.notifications_active_outlined, color: emerald), title: Text('দোয়া রিমাইন্ডার'), subtitle: Text('সকাল, সন্ধ্যা ও ঘুমানোর সময় নোটিফিকেশন চালু করুন'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ReminderSettingsPage())))),
         Card(child: ListTile(leading: Icon(Icons.location_on_outlined, color: emerald), title: Text('অবস্থান ও নামাজের সময়'), subtitle: Text('শহর ও গণনা-পদ্ধতি নির্বাচন'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrayerTimesPage())))),
         Card(child: ListTile(leading: Icon(Icons.admin_panel_settings_outlined, color: emerald), title: Text('Admin Audio Panel'), subtitle: Text('দোয়ার MP3 অডিও আপলোড ও পরিচালনা'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminAudioPage())))),
         Card(child: ListTile(leading: Icon(Icons.info_outline, color: emerald), title: Text('অ্যাপ সম্পর্কে'), subtitle: Text('Dua Reminder - দোয়া রিমাইন্ডার · প্রাথমিক সংস্করণ'))),
