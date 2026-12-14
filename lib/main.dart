@@ -6,6 +6,7 @@ import 'prayer_times_page.dart';
 import 'admin_audio_page.dart';
 import 'dua_audio_player.dart';
 import 'audio_library_service.dart';
+import 'dua_catalog.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -92,6 +93,7 @@ class _MainShellState extends State<MainShell> {
   int selectedIndex = 0;
   int tasbihCount = 0;
   int tasbihGoal = 100;
+  String selectedTasbihId = 'subhanallah';
   bool darkMode = false;
   final Set<String> favorites = <String>{};
 
@@ -107,6 +109,7 @@ class _MainShellState extends State<MainShell> {
     setState(() {
       tasbihCount = prefs.getInt('tasbih_count') ?? 0;
       tasbihGoal = prefs.getInt('tasbih_goal') ?? 100;
+      selectedTasbihId = prefs.getString('selected_tasbih_id') ?? 'subhanallah';
       darkMode = prefs.getBool('dark_mode') ?? false;
       favorites.addAll(prefs.getStringList('favorites') ?? const []);
     });
@@ -143,6 +146,14 @@ class _MainShellState extends State<MainShell> {
       TasbihPage(
         count: tasbihCount,
         goal: tasbihGoal,
+        selectedTasbihId: selectedTasbihId,
+        onTasbihChanged: (value) async {
+          setState(() { selectedTasbihId = value; tasbihCount = 0; tasbihGoal = tasbihOptions.firstWhere((x) => x.id == value).suggestedCount; });
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString('selected_tasbih_id', value);
+          await prefs.setInt('tasbih_count', 0);
+          await prefs.setInt('tasbih_goal', tasbihGoal);
+        },
         onIncrement: () {
           setState(() => tasbihCount++);
           _saveInt('tasbih_count', tasbihCount);
@@ -305,23 +316,6 @@ class ReminderTile extends StatelessWidget {
   ));
 }
 
-class DuaItem {
-  const DuaItem({required this.id, required this.category, required this.title, required this.arabic, required this.pronunciation, required this.meaning, required this.reference});
-  final String id;
-  final String category;
-  final String title;
-  final String arabic;
-  final String pronunciation;
-  final String meaning;
-  final String reference;
-}
-
-const List<DuaItem> duaItems = [
-  DuaItem(id: 'knowledge', category: 'কুরআনের দোয়া', title: 'জ্ঞান বৃদ্ধির দোয়া', arabic: 'رَبِّ زِدْنِي عِلْمًا', pronunciation: 'রব্বি যিদনী ইলমা', meaning: 'হে আমার রব! আমার জ্ঞান বৃদ্ধি করুন।', reference: 'সূরা ত্ব-হা, ২০:১১৪'),
-  DuaItem(id: 'good', category: 'কুরআনের দোয়া', title: 'দুনিয়া ও আখিরাতের কল্যাণ', arabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ', pronunciation: 'রব্বানা আতিনা ফিদ্দুনিয়া হাসানাতাও ওয়াফিল আখিরাতি হাসানাতাও ওয়াকিনা আযাবান নার।', meaning: 'হে আমাদের রব! আমাদের দুনিয়াতে কল্যাণ দিন, আখিরাতেও কল্যাণ দিন এবং আমাদের আগুনের শাস্তি থেকে রক্ষা করুন।', reference: 'সূরা আল-বাকারা, ২:২০১'),
-  DuaItem(id: 'forgiveness', category: 'কুরআনের দোয়া', title: 'ক্ষমা প্রার্থনা', arabic: 'رَبَّنَا ظَلَمْنَا أَنْفُسَنَا وَإِنْ لَمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ', pronunciation: 'রব্বানা যলামনা আনফুসানা ওয়া ইল্লাম তাগফির লানা ওয়া তারহামনা লানাকুনান্না মিনাল খাসিরিন।', meaning: 'হে আমাদের রব! আমরা নিজেদের প্রতি জুলুম করেছি। আপনি যদি আমাদের ক্ষমা না করেন এবং দয়া না করেন, তবে আমরা অবশ্যই ক্ষতিগ্রস্তদের অন্তর্ভুক্ত হব।', reference: 'সূরা আল-আ‘রাফ, ৭:২৩'),
-];
-
 class DuaLibraryPage extends StatefulWidget {
   const DuaLibraryPage({super.key, required this.favorites, required this.onFavorite});
   final Set<String> favorites;
@@ -336,13 +330,13 @@ class _DuaLibraryPageState extends State<DuaLibraryPage> {
 
   @override
   Widget build(BuildContext context) {
-    final filtered = duaItems.where((item) => ('${item.title} ${item.category} ${item.meaning}').toLowerCase().contains(search.toLowerCase())).toList();
+    final filtered = duaItems.where((item) => ('${item.title} ${item.category} ${item.meaning} ${item.arabic} ${item.pronunciation} ${item.reference} ${item.searchTerms}').toLowerCase().contains(search.trim().toLowerCase())).toList();
     return Scaffold(
       appBar: AppBar(title: const Text('দোয়ার সংগ্রহ', style: TextStyle(fontWeight: FontWeight.w800))),
       body: ListView(padding: const EdgeInsets.all(18), children: [
         TextField(
           onChanged: (value) => setState(() => search = value),
-          decoration: InputDecoration(hintText: 'দোয়া খুঁজুন...', prefixIcon: const Icon(Icons.search), filled: true, fillColor: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: .55), border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none)),
+          decoration: InputDecoration(hintText: 'বাংলা / আরবি / উচ্চারণ দিয়ে দোয়া খুঁজুন...', prefixIcon: const Icon(Icons.search), filled: true, fillColor: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: .55), border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none)),
         ),
         const SizedBox(height: 14),
         Text('${filtered.length}টি দোয়া', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
@@ -376,9 +370,11 @@ class _DuaLibraryPageState extends State<DuaLibraryPage> {
 }
 
 class TasbihPage extends StatelessWidget {
-  const TasbihPage({super.key, required this.count, required this.goal, required this.onIncrement, required this.onReset, required this.onGoalChanged});
+  const TasbihPage({super.key, required this.count, required this.goal, required this.selectedTasbihId, required this.onTasbihChanged, required this.onIncrement, required this.onReset, required this.onGoalChanged});
   final int count;
   final int goal;
+  final String selectedTasbihId;
+  final ValueChanged<String> onTasbihChanged;
   final VoidCallback onIncrement;
   final VoidCallback onReset;
   final ValueChanged<int> onGoalChanged;
@@ -386,14 +382,26 @@ class TasbihPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = (count / goal).clamp(0.0, 1.0);
+    final selected = tasbihOptions.firstWhere((item) => item.id == selectedTasbihId, orElse: () => tasbihOptions.first);
     return Scaffold(
       appBar: AppBar(title: const Text('ডিজিটাল তাসবিহ', style: TextStyle(fontWeight: FontWeight.w800)), actions: [IconButton(onPressed: onReset, tooltip: 'রিসেট', icon: const Icon(Icons.refresh))]),
       body: SingleChildScrollView(child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const Text('سُبْحَانَ اللَّهِ', style: TextStyle(fontSize: 30, color: emerald)),
+          DropdownButtonFormField<String>(
+            value: selected.id,
+            decoration: const InputDecoration(labelText: 'যিকির / তাসবিহ নির্বাচন করুন'),
+            items: tasbihOptions.map((item) => DropdownMenuItem(value: item.id, child: Text(item.title, overflow: TextOverflow.ellipsis))).toList(),
+            onChanged: (value) { if (value != null) onTasbihChanged(value); },
+          ),
+          const SizedBox(height: 18),
+          Text(selected.arabic, textDirection: TextDirection.rtl, textAlign: TextAlign.center, style: const TextStyle(fontSize: 29, color: emerald, height: 1.8)),
           const SizedBox(height: 8),
-          const Text('সুবহানাল্লাহ', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          Text(selected.pronunciation, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          Text(selected.meaning, textAlign: TextAlign.center),
+          const SizedBox(height: 6),
+          Text(selected.reference, textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.primary)),
           const SizedBox(height: 28),
           SizedBox(width: 230, height: 230, child: Stack(alignment: Alignment.center, children: [
             SizedBox.expand(child: CircularProgressIndicator(value: progress, strokeWidth: 10, backgroundColor: Theme.of(context).colorScheme.primaryContainer, color: Theme.of(context).colorScheme.primary)),
@@ -405,7 +413,7 @@ class TasbihPage extends StatelessWidget {
           const SizedBox(height: 28),
           SizedBox(width: 190, height: 62, child: FilledButton(onPressed: onIncrement, style: FilledButton.styleFrom(shape: const CircleBorder()), child: const Icon(Icons.add, size: 32))),
           const SizedBox(height: 18),
-          Wrap(spacing: 8, children: [100, 33, 500].map((value) => ChoiceChip(label: Text('$value বার'), selected: goal == value, onSelected: (_) => onGoalChanged(value))).toList()),
+          Wrap(spacing: 8, children: [selected.suggestedCount, 33, 100, 500].toSet().map((value) => ChoiceChip(label: Text('$value বার'), selected: goal == value, onSelected: (_) => onGoalChanged(value))).toList()),
           const SizedBox(height: 8),
           TextButton(onPressed: onReset, child: const Text('কাউন্টার রিসেট করুন')),
         ]),
