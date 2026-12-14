@@ -42,7 +42,7 @@ class AudioLibraryService {
   static Future<void> uploadAudio({required String duaId, required String title, required Uint8List bytes}) async {
     if (!isConfigured || !isAdmin) throw StateError('শুধু অনুমোদিত Admin অডিও আপলোড করতে পারবেন।');
     if (bytes.isEmpty) throw ArgumentError('অডিও ফাইলটি খালি।');
-    final path = '\${_safeId(duaId)}.mp3';
+    final path = '${_safeId(duaId)}.mp3';
     await client.storage.from(audioBucket).uploadBinary(path, bytes,
       fileOptions: const FileOptions(contentType: 'audio/mpeg', upsert: true));
     await client.from('dua_audio').upsert({
@@ -64,11 +64,11 @@ class AudioLibraryService {
   }
   static Future<File> downloadForOffline(String duaId, String url) async {
     final directory = await getApplicationSupportDirectory();
-    final file = File('\${directory.path}/dua_audio_\${_safeId(duaId)}.mp3');
+    final file = File('${directory.path}/dua_audio_${_safeId(duaId)}.mp3');
     if (await file.exists() && await file.length() > 0) return file;
     final response = await http.get(Uri.parse(url));
     if (response.statusCode != 200 || response.bodyBytes.isEmpty) {
-      throw HttpException('অডিও ডাউনলোড করা যায়নি (\${response.statusCode})');
+      throw HttpException('অডিও ডাউনলোড করা যায়নি (${response.statusCode})');
     }
     await file.writeAsBytes(response.bodyBytes, flush: true);
     return file;
