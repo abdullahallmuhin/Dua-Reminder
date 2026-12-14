@@ -8,6 +8,7 @@ import 'admin_audio_page.dart';
 import 'dua_audio_player.dart';
 import 'audio_library_service.dart';
 import 'dua_catalog.dart';
+import 'dua_catalog_extra.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -331,7 +332,7 @@ class _DuaLibraryPageState extends State<DuaLibraryPage> {
 
   @override
   Widget build(BuildContext context) {
-    final filtered = duaItems.where((item) => ('${item.title} ${item.category} ${item.meaning} ${item.arabic} ${item.pronunciation} ${item.reference} ${item.searchTerms}').toLowerCase().contains(search.trim().toLowerCase())).toList();
+    final filtered = [...duaItems, ...additionalDuaItems].where((item) => ('${item.title} ${item.category} ${item.meaning} ${item.arabic} ${item.pronunciation} ${item.reference} ${item.searchTerms}').toLowerCase().contains(search.trim().toLowerCase())).toList();
     return Scaffold(
       appBar: AppBar(title: const Text('দোয়ার সংগ্রহ', style: TextStyle(fontWeight: FontWeight.w800))),
       body: ListView(padding: const EdgeInsets.all(18), children: [
