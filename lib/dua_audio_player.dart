@@ -54,7 +54,7 @@ class _DuaAudioPlayerState extends State<DuaAudioPlayer> {
         widget.duaId, AudioLibraryService.publicUrl(_audio!['storage_path'] as String));
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('অফলাইনে শোনার জন্য সংরক্ষিত: \${file.uri.pathSegments.last}')));
+        SnackBar(content: Text('অফলাইনে শোনার জন্য সংরক্ষিত: ${file.uri.pathSegments.last}')));
     } catch (_) {
       if (mounted) setState(() => _error = 'অডিও ডাউনলোড ব্যর্থ হয়েছে।');
     } finally {
