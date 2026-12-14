@@ -77,6 +77,42 @@ jobs:
           elif [ -f android/app/build.gradle ]; then
             sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 36/' android/app/build.gradle
           fi
+      - name: Enable core library desugaring for scheduled notifications
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          candidates = [Path('android/app/build.gradle.kts'), Path('android/app/build.gradle')]
+          gradle = next((p for p in candidates if p.exists()), None)
+          if gradle is None:
+              raise SystemExit('Android app Gradle file not found')
+          source = gradle.read_text()
+          if gradle.suffix == '.kts':
+              source = re.sub(
+                  r'(compileOptions\\s*\\{)',
+                  r'\\1\\n        isCoreLibraryDesugaringEnabled = true',
+                  source,
+                  count=1,
+              )
+              dep = '    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")'
+          else:
+              source = re.sub(
+                  r'(compileOptions\\s*\\{)',
+                  r'\\1\\n        coreLibraryDesugaringEnabled true',
+                  source,
+                  count=1,
+              )
+              dep = "    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'"
+          if 'isCoreLibraryDesugaringEnabled' not in source and 'coreLibraryDesugaringEnabled true' not in source:
+              raise SystemExit('Could not enable core library desugaring in compileOptions')
+          if 'desugar_jdk_libs' not in source:
+              source, count = re.subn(r'(dependencies\\s*\\{)', r'\\1\\n' + dep, source, count=1)
+              if count != 1:
+                  raise SystemExit('Could not add desugar_jdk_libs dependency')
+          gradle.write_text(source)
+          print(f'Enabled core library desugaring in {gradle}')
+          PY
       - name: Install dependencies
         run: flutter pub get
       - name: Generate launcher icon from app logo
