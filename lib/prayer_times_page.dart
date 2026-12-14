@@ -93,7 +93,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(DateFormat('EEEE, d MMMM y', 'bn').format(now), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+                Text(DateFormat('EEEE, d MMMM y').format(now), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
                 const SizedBox(height: 5),
                 Text('নির্বাচিত শহর: $_city', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                 const SizedBox(height: 8),
