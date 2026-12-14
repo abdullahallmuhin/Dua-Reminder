@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,13 +22,22 @@ class _AdhanAudioPageState extends State<AdhanAudioPage> {
     ('আযান ৬', 'azan6'), ('আযান ৮', 'azan8'), ('আযান ২০', 'azan20'),
   ];
   final AudioPlayer _player = AudioPlayer();
+  StreamSubscription<PlayerState>? _playerStateSubscription;
   final Map<String, String> _selected = {};
   final Map<String, bool> _available = {};
   bool _loading = true;
   String? _playing;
 
   @override
-  void initState() { super.initState(); _load(); }
+  void initState() {
+    super.initState();
+    _playerStateSubscription = _player.playerStateStream.listen((state) {
+      if (state.processingState == ProcessingState.completed && mounted) {
+        setState(() => _playing = null);
+      }
+    });
+    _load();
+  }
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -61,15 +71,11 @@ class _AdhanAudioPageState extends State<AdhanAudioPage> {
           const SnackBar(content: Text('এই রেকর্ডিংটি এখনো Admin Audio Panel-এ আপলোড করা হয়নি।')));
         return;
       }
+      await _player.stop();
       final url = AudioLibraryService.publicUrl(audio['storage_path'] as String);
       await _player.setUrl(url);
       await _player.play();
       if (mounted) setState(() => _playing = id);
-      _player.playerStateStream.listen((state) {
-        if (state.processingState == ProcessingState.completed && mounted) {
-          setState(() => _playing = null);
-        }
-      });
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('অডিও চালানো যায়নি: $e')));
@@ -77,7 +83,11 @@ class _AdhanAudioPageState extends State<AdhanAudioPage> {
   }
 
   @override
-  void dispose() { _player.dispose(); super.dispose(); }
+  void dispose() {
+    _playerStateSubscription?.cancel();
+    _player.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
