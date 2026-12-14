@@ -67,9 +67,9 @@ class ReminderService {
     if (!scheduled.isAfter(now)) scheduled = scheduled.add(const Duration(days: 1));
     await _plugin.zonedSchedule(
       id,
-      title: title,
-      body: body,
-      scheduledDate: scheduled,
+      title,
+      body,
+      scheduled,
       const NotificationDetails(
         android: AndroidNotificationDetails(
           'dua_reminders',
