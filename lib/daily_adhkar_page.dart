@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'audio_speech_button.dart';
 
 class _Dhikr {
   const _Dhikr({
@@ -201,6 +202,8 @@ class _DailyAdhkarPageState extends State<DailyAdhkarPage> {
             Text('উচ্চারণ: ${item.pronunciation}', style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 5),
             Text('অর্থ: ${item.meaning}'),
+            const SizedBox(height: 8),
+            Align(alignment: Alignment.centerLeft, child: AudioSpeechButton(text: item.arabic)),
             const SizedBox(height: 8),
             Text(item.reference, style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 12, fontWeight: FontWeight.w700)),
             const SizedBox(height: 12),
