@@ -26,6 +26,38 @@ jobs:
           cache: true
       - name: Generate Android and iOS platform projects
         run: flutter create --platforms=android,ios --org com.abdullahallmuhin --project-name dua_reminder --no-pub .
+      - name: Configure scheduled notification receivers and permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          permissions = [
+              '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>',
+              '    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>',
+              '    <uses-permission android:name="android.permission.VIBRATE"/>',
+          ]
+          for item in permissions:
+              if item not in s:
+                  s = s.replace('    <application', item + '\\n    <application', 1)
+          receivers = '''        <receiver
+                  android:exported="false"
+                  android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+              <receiver
+                  android:exported="false"
+                  android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+                  <intent-filter>
+                      <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                      <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                      <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                      <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+                  </intent-filter>
+              </receiver>
+          '''
+          if 'ScheduledNotificationReceiver' not in s:
+              s = s.replace('    </application>', receivers + '    </application>', 1)
+          p.write_text(s)
+          PY
       - name: Set Android compile SDK
         run: |
           if [ -f android/app/build.gradle.kts ]; then
