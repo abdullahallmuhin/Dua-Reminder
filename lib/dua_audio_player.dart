@@ -34,7 +34,12 @@ class _DuaAudioPlayerState extends State<DuaAudioPlayer> {
     try {
       if (_playing) { await _player.pause(); return; }
       if (_player.processingState == ProcessingState.idle) {
-        await _player.setUrl(AudioLibraryService.publicUrl(_audio!['storage_path'] as String));
+        final cached = await AudioLibraryService.offlineFile(widget.duaId);
+        if (cached != null) {
+          await _player.setFilePath(cached.path);
+        } else {
+          await _player.setUrl(AudioLibraryService.publicUrl(_audio!['storage_path'] as String));
+        }
       }
       await _player.play();
     } catch (_) {
