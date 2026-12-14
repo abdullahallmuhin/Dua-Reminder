@@ -21,7 +21,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('ডিজিটাল তাসবিহ'), findsOneWidget);
-    expect(find.text('সুবহানাল্লাহ'), findsOneWidget);
+    expect(find.text('সুবহানাল্লাহ'), findsNWidgets(2));
   });
 
   testWidgets('dark mode switch changes the app theme', (tester) async {
