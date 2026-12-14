@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'daily_adhkar_page.dart';
 import 'audio_speech_button.dart';
 import 'prayer_times_page.dart';
@@ -206,7 +207,7 @@ class HomePage extends StatelessWidget {
               width: 46,
               height: 46,
               decoration: BoxDecoration(color: emerald.withValues(alpha: .10), borderRadius: BorderRadius.circular(15)),
-              child: const Icon(Icons.mosque_outlined, color: emerald, size: 27),
+              child: SvgPicture.asset('assets/dua_reminder_logo.svg', fit: BoxFit.cover),
             ),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
