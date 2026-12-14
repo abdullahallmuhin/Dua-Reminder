@@ -28,7 +28,6 @@ class PrayerTimesPage extends StatefulWidget {
 class _PrayerTimesPageState extends State<PrayerTimesPage> {
   String _city = 'কলারোয়া';
   String _method = 'karachi';
-  bool _hanafi = true;
   bool _loading = true;
 
   @override
@@ -43,7 +42,6 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
     setState(() {
       _city = prefs.getString('prayer_city') ?? _city;
       _method = prefs.getString('prayer_method') ?? _method;
-      _hanafi = prefs.getBool('prayer_hanafi') ?? true;
       _loading = false;
     });
   }
@@ -52,7 +50,6 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('prayer_city', _city);
     await prefs.setString('prayer_method', _method);
-    await prefs.setBool('prayer_hanafi', _hanafi);
   }
 
   CalculationParameters _parameters() {
@@ -63,7 +60,6 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
       'singapore' => CalculationMethod.singapore.getParameters(),
       _ => CalculationMethod.karachi.getParameters(),
     };
-    params.madhab = _hanafi ? Madhab.hanafi : Madhab.shafi;
     return params;
   }
 
@@ -105,7 +101,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
           Card(child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('অবস্থান ও গণনা-পদ্ধতি', style: TextStyle(fontWeight: FontWeight.w800)),
+              const Text('অবস্থান ও সময় গণনা', style: TextStyle(fontWeight: FontWeight.w800)),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
                 value: _city,
@@ -125,13 +121,6 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
                   DropdownMenuItem(value: 'singapore', child: Text('Singapore')),
                 ],
                 onChanged: (v) { if (v != null) setState(() => _method = v); _save(); },
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('হানাফি আসর'),
-                subtitle: const Text('বন্ধ করলে শাফেয়ি আসরের সময় দেখাবে'),
-                value: _hanafi,
-                onChanged: (v) { setState(() => _hanafi = v); _save(); },
               ),
             ]),
           )),
