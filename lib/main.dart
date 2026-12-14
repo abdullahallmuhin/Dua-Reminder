@@ -150,7 +150,7 @@ class _MainShellState extends State<MainShell> {
         goal: tasbihGoal,
         selectedTasbihId: selectedTasbihId,
         onTasbihChanged: (value) async {
-          setState(() { selectedTasbihId = value; tasbihCount = 0; tasbihGoal = tasbihOptions.firstWhere((x) => x.id == value).suggestedCount; });
+          setState(() { selectedTasbihId = value; tasbihCount = 0; tasbihGoal = allTasbihOptions.firstWhere((x) => x.id == value).suggestedCount; });
           final prefs = await SharedPreferences.getInstance();
           await prefs.setString('selected_tasbih_id', value);
           await prefs.setInt('tasbih_count', 0);
@@ -384,7 +384,7 @@ class TasbihPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = (count / goal).clamp(0.0, 1.0);
-    final selected = tasbihOptions.firstWhere((item) => item.id == selectedTasbihId, orElse: () => tasbihOptions.first);
+    final selected = allTasbihOptions.firstWhere((item) => item.id == selectedTasbihId, orElse: () => allTasbihOptions.first);
     return Scaffold(
       appBar: AppBar(title: const Text('ডিজিটাল তাসবিহ', style: TextStyle(fontWeight: FontWeight.w800)), actions: [IconButton(onPressed: onReset, tooltip: 'রিসেট', icon: const Icon(Icons.refresh))]),
       body: SingleChildScrollView(child: Padding(
@@ -393,7 +393,7 @@ class TasbihPage extends StatelessWidget {
           DropdownButtonFormField<String>(
             value: selected.id,
             decoration: const InputDecoration(labelText: 'যিকির / তাসবিহ নির্বাচন করুন'),
-            items: tasbihOptions.map((item) => DropdownMenuItem(value: item.id, child: Text(item.title, overflow: TextOverflow.ellipsis))).toList(),
+            items: allTasbihOptions.map((item) => DropdownMenuItem(value: item.id, child: Text(item.title, overflow: TextOverflow.ellipsis))).toList(),
             onChanged: (value) { if (value != null) onTasbihChanged(value); },
           ),
           const SizedBox(height: 18),
