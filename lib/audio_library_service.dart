@@ -6,13 +6,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-const String supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+const String supabasePublishableKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
 const String audioBucket = 'dua-audio';
 
 class AudioLibraryService {
-  static bool get isConfigured => supabaseUrl.startsWith('https://') && supabaseAnonKey.isNotEmpty;
+  static bool get isConfigured => supabaseUrl.startsWith('https://') && supabasePublishableKey.isNotEmpty;
   static Future<void> initialize() async {
-    if (isConfigured) await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
+    if (isConfigured) await Supabase.initialize(url: supabaseUrl, publishableKey: supabasePublishableKey);
   }
   static SupabaseClient get client => Supabase.instance.client;
   static bool get isAdmin {
