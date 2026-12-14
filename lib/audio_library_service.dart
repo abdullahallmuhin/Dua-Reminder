@@ -41,6 +41,12 @@ class AudioLibraryService {
     await client.storage.from(audioBucket).remove([storagePath]);
     await client.from('dua_audio').delete().eq('dua_id', duaId);
   }
+  static Future<File?> offlineFile(String duaId) async {
+    final directory = await getApplicationSupportDirectory();
+    final file = File('${directory.path}/dua_audio_${_safeId(duaId)}.mp3');
+    if (await file.exists() && await file.length() > 0) return file;
+    return null;
+  }
   static Future<File> downloadForOffline(String duaId, String url) async {
     final directory = await getApplicationSupportDirectory();
     final file = File('\${directory.path}/dua_audio_\${_safeId(duaId)}.mp3');
