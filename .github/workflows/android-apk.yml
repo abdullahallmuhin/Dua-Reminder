@@ -35,6 +35,32 @@ jobs:
           fi
       - name: Install dependencies
         run: flutter pub get
+      - name: Force Android SDK 36 for plugin modules
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path.home() / ".pub-cache" / "hosted" / "pub.dev"
+          changed = []
+          if root.exists():
+              for path in list(root.rglob("build.gradle")) + list(root.rglob("build.gradle.kts")):
+                  try:
+                      original = path.read_text()
+                  except (OSError, UnicodeError):
+                      continue
+                  updated = re.sub(
+                      r"(\bcompileSdk(?:Version)?\s*(?:=\s*)?)(?:flutter\.compileSdkVersion|\d+)",
+                      r"\g<1>36",
+                      original,
+                  )
+                  if updated != original:
+                      path.write_text(updated)
+                      changed.append(str(path))
+          print(f"Updated compileSdk to 36 in {len(changed)} plugin Gradle file(s)")
+          for item in changed:
+              print(item)
+          PY
       - name: Analyze
         run: flutter analyze --no-fatal-infos
       - name: Run tests
