@@ -39,7 +39,7 @@ jobs:
           ]
           for item in permissions:
               if item not in s:
-                  s = s.replace('    <application', item + '\\n    <application', 1)
+                  s = s.replace('    <application', item + chr(10) + '    <application', 1)
           receivers = '''        <receiver
                   android:exported="false"
                   android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
