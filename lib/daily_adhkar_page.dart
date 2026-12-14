@@ -151,7 +151,7 @@ const List<_Dhikr> _afterPrayer = [
     meaning: 'আল্লাহ সর্বশ্রেষ্ঠ।',
     target: 33,
     reference: 'সহিহ মুসলিম, ৫৯৭',
-  ),,
+  ),
 
   _Dhikr(
     id: 'after_prayer_tahlil',
