@@ -13,6 +13,7 @@ dependencies:
   flutter_tts: ^4.2.5
   adhan: ^2.0.0+1
   intl: ^0.20.2
+  geolocator: ^14.0.2
   supabase_flutter: ^2.8.4
   file_picker: ^8.3.7
   just_audio: ^0.9.42
