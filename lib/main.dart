@@ -20,7 +20,8 @@ import 'dua_catalog_extra.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AudioLibraryService.initialize();
-  await ReminderService.instance.initialize();\n  await ReminderService.instance.refreshFromSavedSettings();
+  await ReminderService.instance.initialize();
+  await ReminderService.instance.refreshFromSavedSettings();
   final prayerAlerts = await PrayerAlertService.instance.load();
   if (prayerAlerts.values.any((enabled) => enabled)) {
     await PrayerAlertService.instance.configure(prayerAlerts);
