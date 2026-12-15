@@ -45,7 +45,10 @@ class ReminderService {
     required int nightHour,
     required int nightMinute,
   }) async {
-    // Cancel only this service's reminders; prayer-time alerts use separate IDs.\n    await _plugin.cancel(_morningId);\n    await _plugin.cancel(_eveningId);\n    await _plugin.cancel(_nightId);
+    // Cancel only this service's reminders; prayer-time alerts use separate IDs.
+    await _plugin.cancel(_morningId);
+    await _plugin.cancel(_eveningId);
+    await _plugin.cancel(_nightId);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('reminder_morning', morning);
     await prefs.setBool('reminder_evening', evening);
