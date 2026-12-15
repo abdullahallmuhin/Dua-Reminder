@@ -11,6 +11,7 @@ import 'dua_audio_player.dart';
 import 'audio_library_service.dart';
 import 'adhan_audio_page.dart';
 import 'qibla_page.dart';
+import 'hijri_calendar_page.dart';
 import 'dua_catalog.dart';
 import 'dua_catalog_extra.dart';
 
@@ -443,6 +444,7 @@ class SettingsPage extends StatelessWidget {
         Card(child: SwitchListTile(secondary: Icon(Icons.dark_mode_outlined, color: Theme.of(context).colorScheme.primary), title: const Text('ডার্ক মোড'), subtitle: const Text('রাতে আরামদায়কভাবে ব্যবহার করুন'), value: darkMode, onChanged: onDarkModeChanged)),
         Card(child: ListTile(leading: Icon(Icons.notifications_active_outlined, color: emerald), title: Text('দোয়া রিমাইন্ডার'), subtitle: Text('সকাল, সন্ধ্যা ও ঘুমানোর সময় নোটিফিকেশন চালু করুন'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ReminderSettingsPage())))),
         Card(child: ListTile(leading: Icon(Icons.location_on_outlined, color: emerald), title: Text('অবস্থান ও নামাজের সময়'), subtitle: Text('শহর ও গণনা-পদ্ধতি নির্বাচন'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrayerTimesPage())))),
+        Card(child: ListTile(leading: Icon(Icons.calendar_month_outlined, color: emerald), title: const Text('হিজরি ক্যালেন্ডার'), subtitle: const Text('আনুমানিক হিজরি তারিখ ও মাস দেখুন'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HijriCalendarPage())))),
         Card(child: ListTile(leading: Icon(Icons.explore_outlined, color: emerald), title: const Text('কিবলার দিক'), subtitle: const Text('কম্পাস দিয়ে কিবলার দিক নির্ণয়'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const QiblaPage())))),
         Card(child: ListTile(leading: Icon(Icons.volume_up_outlined, color: emerald), title: const Text('আযানের অডিও নির্বাচন'), subtitle: const Text('পাঁচ ওয়াক্তের জন্য পছন্দের আযান বেছে নিন'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdhanAudioPage())))),
         Card(child: ListTile(leading: Icon(Icons.admin_panel_settings_outlined, color: emerald), title: Text('Admin Audio Panel'), subtitle: Text('দোয়ার MP3 অডিও আপলোড ও পরিচালনা'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminAudioPage())))),
