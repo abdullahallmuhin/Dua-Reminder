@@ -45,7 +45,7 @@ class ReminderService {
     required int nightHour,
     required int nightMinute,
   }) async {
-    await _plugin.cancelAll();
+    // Cancel only this service's reminders; prayer-time alerts use separate IDs.\n    await _plugin.cancel(_morningId);\n    await _plugin.cancel(_eveningId);\n    await _plugin.cancel(_nightId);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('reminder_morning', morning);
     await prefs.setBool('reminder_evening', evening);
@@ -82,6 +82,23 @@ class ReminderService {
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
+    );
+  }
+
+
+  /// Rebuild saved daily reminders after app startup without touching prayer alerts.
+  Future<void> refreshFromSavedSettings() async {
+    final settings = await loadSettings();
+    await configure(
+      morning: settings['morning'] as bool,
+      evening: settings['evening'] as bool,
+      night: settings['night'] as bool,
+      morningHour: settings['morningHour'] as int,
+      morningMinute: settings['morningMinute'] as int,
+      eveningHour: settings['eveningHour'] as int,
+      eveningMinute: settings['eveningMinute'] as int,
+      nightHour: settings['nightHour'] as int,
+      nightMinute: settings['nightMinute'] as int,
     );
   }
 
