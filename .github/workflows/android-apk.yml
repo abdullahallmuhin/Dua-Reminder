@@ -36,6 +36,8 @@ jobs:
               '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>',
               '    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>',
               '    <uses-permission android:name="android.permission.VIBRATE"/>',
+              '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>',
+              '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>',
           ]
           for item in permissions:
               if item not in s:
@@ -56,6 +58,17 @@ jobs:
           '''
           if 'ScheduledNotificationReceiver' not in s:
               s = s.replace('    </application>', receivers + '    </application>', 1)
+          p.write_text(s)
+          PY
+      - name: Add iOS location permission description
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('ios/Runner/Info.plist')
+          s = p.read_text()
+          key = '<key>NSLocationWhenInUseUsageDescription</key>'
+          if key not in s:
+              s = s.replace('</dict>', key + '\\n\\t<string>Location permission is used to calculate prayer times for your current area.</string>\\n</dict>', 1)
           p.write_text(s)
           PY
       - name: Set app display name
