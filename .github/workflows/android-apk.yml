@@ -177,3 +177,16 @@ jobs:
           name: dua-reminder-android-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+
+      - name: Package complete Flutter source project
+        run: |
+          mkdir -p dist
+          zip -r dist/dua-reminder-source-code.zip . \
+            -x ".git/*" ".dart_tool/*" "build/*" ".flutter-plugins*" \
+               "android/.gradle/*" "ios/Pods/*" "ios/.symlinks/*"
+      - name: Upload complete source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: dua-reminder-source-code
+          path: dist/dua-reminder-source-code.zip
+          if-no-files-found: error
