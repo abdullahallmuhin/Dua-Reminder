@@ -64,7 +64,7 @@ class _QiblaPageState extends State<QiblaPage> {
         builder: (context, snapshot) {
           final heading = snapshot.data?.heading;
           final available = heading != null;
-          final rotation = available ? (_bearing - (heading ?? 0.0)) * math.pi / 180 : 0.0;
+          final rotation = available ? (_bearing - heading) * math.pi / 180 : 0.0;
           return ListView(
             padding: const EdgeInsets.all(22),
             children: [
