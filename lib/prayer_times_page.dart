@@ -1,5 +1,6 @@
 import 'package:adhan/adhan.dart';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -28,7 +29,10 @@ class PrayerTimesPage extends StatefulWidget {
 class _PrayerTimesPageState extends State<PrayerTimesPage> {
   String _city = 'কলারোয়া';
   String _method = 'karachi';
+  double? _latitude;
+  double? _longitude;
   bool _loading = true;
+  bool _locating = false;
 
   @override
   void initState() {
@@ -42,6 +46,8 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
     setState(() {
       _city = prefs.getString('prayer_city') ?? _city;
       _method = prefs.getString('prayer_method') ?? _method;
+      _latitude = prefs.getDouble('prayer_latitude');
+      _longitude = prefs.getDouble('prayer_longitude');
       _loading = false;
     });
   }
@@ -50,6 +56,57 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('prayer_city', _city);
     await prefs.setString('prayer_method', _method);
+    if (_latitude != null && _longitude != null) {
+      await prefs.setDouble('prayer_latitude', _latitude!);
+      await prefs.setDouble('prayer_longitude', _longitude!);
+    } else {
+      await prefs.remove('prayer_latitude');
+      await prefs.remove('prayer_longitude');
+    }
+  }
+
+  Future<void> _useCurrentLocation() async {
+    setState(() => _locating = true);
+    try {
+      final enabled = await Geolocator.isLocationServiceEnabled();
+      if (!enabled) {
+        throw StateError('ফোনের Location/GPS চালু করে আবার চেষ্টা করুন।');
+      }
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        throw StateError('নামাজের সময় হিসাব করতে Location permission দিন।');
+      }
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 20),
+        ),
+      );
+      if (!mounted) return;
+      setState(() {
+        _latitude = position.latitude;
+        _longitude = position.longitude;
+        _city = 'বর্তমান GPS অবস্থান';
+      });
+      await _save();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('বর্তমান অবস্থানের স্থানাঙ্ক সংরক্ষণ হয়েছে।')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('অবস্থান নেওয়া যায়নি: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _locating = false);
+    }
   }
 
   CalculationParameters _parameters() {
@@ -67,9 +124,11 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
   Widget build(BuildContext context) {
     if (_loading) return const Scaffold(body: Center(child: CircularProgressIndicator()));
     final city = _cities.firstWhere((c) => c.name == _city, orElse: () => _cities.first);
+    final latitude = _latitude ?? city.latitude;
+    final longitude = _longitude ?? city.longitude;
     final now = DateTime.now();
     final times = PrayerTimes.today(
-      Coordinates(city.latitude, city.longitude),
+      Coordinates(latitude, longitude),
       _parameters(),
     );
     final entries = <(String, DateTime)>[
@@ -91,9 +150,9 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(DateFormat('EEEE, d MMMM y').format(now), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
                 const SizedBox(height: 5),
-                Text('নির্বাচিত শহর: $_city', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                Text('অবস্থান: $_city', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                 const SizedBox(height: 8),
-                const Text('সময়গুলো নির্বাচিত শহরের কেন্দ্রের স্থানাঙ্ক ও গণনা-পদ্ধতি অনুযায়ী আনুমানিক। স্থানীয় মসজিদের সময়ের সঙ্গে সামান্য পার্থক্য হতে পারে।', style: TextStyle(fontSize: 12, height: 1.5)),
+                const Text('এগুলো নির্বাচিত স্থানাঙ্ক ও গণনা-পদ্ধতি থেকে হিসাব করা আনুমানিক সময়; Jamiyat-এর প্রকাশিত অফিসিয়াল সময়সূচি নয়। স্থানীয় মসজিদের সময়ের সঙ্গে পার্থক্য হতে পারে।', style: TextStyle(fontSize: 12, height: 1.5)),
               ]),
             ),
           ),
@@ -103,11 +162,23 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('অবস্থান ও সময় গণনা', style: TextStyle(fontWeight: FontWeight.w800)),
               const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: _locating ? null : _useCurrentLocation,
+                icon: _locating
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.my_location),
+                label: Text(_locating ? 'অবস্থান নেওয়া হচ্ছে…' : 'বর্তমান GPS অবস্থান ব্যবহার করুন'),
+              ),
+              const SizedBox(height: 10),
               DropdownButtonFormField<String>(
-                value: _city,
-                decoration: const InputDecoration(labelText: 'শহর নির্বাচন'),
+                value: _cities.any((c) => c.name == _city) ? _city : null,
+                decoration: const InputDecoration(labelText: 'শহর/এলাকা নির্বাচন'),
                 items: _cities.map((c) => DropdownMenuItem(value: c.name, child: Text(c.name))).toList(),
-                onChanged: (v) { if (v != null) setState(() => _city = v); _save(); },
+                onChanged: (v) {
+                  if (v == null) return;
+                  setState(() { _city = v; _latitude = null; _longitude = null; });
+                  _save();
+                },
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
