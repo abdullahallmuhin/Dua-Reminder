@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'prayer_alert_service.dart';
 
 class _PrayerCity {
   const _PrayerCity(this.name, this.latitude, this.longitude);
@@ -62,6 +63,10 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
     } else {
       await prefs.remove('prayer_latitude');
       await prefs.remove('prayer_longitude');
+    }
+    final alerts = await PrayerAlertService.instance.load();
+    if (alerts.values.any((enabled) => enabled)) {
+      await PrayerAlertService.instance.configure(alerts);
     }
   }
 
